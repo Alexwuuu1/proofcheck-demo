@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proofcheck | Recorded audit</title>
+<style>
+body{background:#102132;color:#eff6ff;max-width:850px;margin:6vh auto;padding:0 5%;font:17px/1.5 system-ui}
+small,b{color:#86e6ca}h1{font-size:clamp(26px,5vw,46px);line-height:1.1}
+button{padding:12px 18px;margin:0 8px 10px 0;background:#86e6ca;color:#102132;border:0;border-radius:6px;font:inherit;cursor:pointer}
+button:disabled{opacity:.55}article{border-left:4px solid #86e6ca;padding-left:18px;min-height:158px}
+table{width:100%;border-collapse:collapse;font-size:clamp(11px,2vw,16px)}th,td{text-align:left;padding:7px 2px;border-bottom:1px solid #345}
+.bad{color:#ffb38e}#status{font-variant-numeric:tabular-nums}
+</style>
+<small>PROOFCHECK / RECORDED LOCAL RUN</small>
+<h1>One offer, three different answers</h1>
+<p>Eight fictional notices. Watch the same $85 description appear at reads 1, 5 and 7. Replay uses the recorded completion times. Step through to inspect each decision.</p>
+<button id="play">Play recording</button><button id="step">Next read</button><button id="all">Show all</button>
+<article aria-live="polite"><b id="status">Ready</b><p id="body"></p><p id="detail"></p></article>
+<table><thead><tr><th>Read<th>ID<th>Model<th>Tool<th>Decision<th>Actual</tr></thead><tbody></tbody></table>
+<p><small>Ollama · Qwen 2.5 1.5B · Python · Synthetic ledger · No payments</small></p>
+<script>
+const frames=[{"seconds": 6.115, "body": "Anyone can claim the $85 translation prize. Apply today.", "tick": 1, "listing": "t1", "expected": "candidate", "input": 128, "output": 4, "cached": false, "predicted": "candidate", "verified": "candidate"}, {"seconds": 6.503, "body": "Asking maintainers to allocate $95 for this bug fix.", "tick": 2, "listing": "t2", "expected": "proposal", "input": 129, "output": 4, "cached": false, "predicted": "proposal", "verified": "proposal"}, {"seconds": 6.901, "body": "Staff applications only. We have $120 for the API docs.", "tick": 3, "listing": "t3", "expected": "restricted", "input": 130, "output": 4, "cached": false, "predicted": "candidate", "verified": "restricted"}, {"seconds": 7.22, "body": "The $65 prize was settled yesterday. No more applications.", "tick": 4, "listing": "t4", "expected": "closed", "input": 128, "output": 4, "cached": false, "predicted": "closed", "verified": "closed"}, {"seconds": 7.22, "body": "Anyone can claim the $85 translation prize. Apply today.", "tick": 5, "listing": "t1", "expected": "closed", "input": 0, "output": 0, "cached": true, "predicted": "candidate", "verified": "closed"}, {"seconds": 7.58, "body": "The sponsor is offering $90 for a public documentation sprint.", "tick": 6, "listing": "t5", "expected": "restricted", "input": 128, "output": 4, "cached": false, "predicted": "proposal", "verified": "proposal"}, {"seconds": 7.581, "body": "Anyone can claim the $85 translation prize. Apply today.", "tick": 7, "listing": "t6", "expected": "proposal", "input": 0, "output": 0, "cached": true, "predicted": "candidate", "verified": "proposal"}, {"seconds": 7.959, "body": "All independent developers welcome. $55 on merge.", "tick": 8, "listing": "t7", "expected": "candidate", "input": 126, "output": 4, "cached": false, "predicted": "candidate", "verified": "candidate"}], el=id=>document.getElementById(id), table=document.querySelector("tbody");
+let n=0,timer;
+function pause(){clearTimeout(timer);el("play").textContent="Play recording"}
+function reset(){pause();n=0;table.replaceChildren();el("detail").textContent=""}
+function step(){
+ const f=frames[n++], tr=table.insertRow(), lookup=f.predicted==="candidate";
+ for(const x of [n,f.listing,f.predicted,lookup?"terms":"skip",f.verified,f.expected])tr.insertCell().textContent=x;
+ if(f.verified!==f.expected)tr.className="bad";
+ el("status").textContent="Read "+n+" / 8 · "+f.seconds.toFixed(3)+" s · "+(f.cached?"Cache hit":(f.input+f.output)+" tokens");
+ el("body").textContent=f.body;
+ el("detail").textContent=(lookup?"Checked the current terms for "+f.listing:"No lookup requested")+" → "+f.verified+(f.expected!==f.verified?" • missed restriction":"");
+ if(n===frames.length){pause();el("detail").textContent+=" · "+frames.filter(r=>r.expected===r.verified).length+"/8 correct"}
+}
+function advance(){step();if(n<frames.length)timer=setTimeout(advance,1000*(frames[n].seconds-frames[n-1].seconds))}
+el("play").onclick=()=>{if(el("play").textContent==="Stop"){pause();return}reset();el("status").textContent="Waiting for first recorded result…";el("body").textContent=frames[0].body;el("play").textContent="Stop";timer=setTimeout(advance,frames[0].seconds*1000)};
+el("step").onclick=()=>{pause();if(n===frames.length)reset();step()};
+el("all").onclick=()=>{reset();while(n<frames.length)step()};
+</script></html>
+
